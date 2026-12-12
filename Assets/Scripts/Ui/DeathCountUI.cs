@@ -48,7 +48,7 @@ public sealed class DeathCountUI : MonoBehaviour
             _countText.text = string.Format(_format, deathCount);
 
         if (_canvasGroup)
-            _canvasGroup.alpha = deathCount > 0 ? 1f : 0f;
+            _canvasGroup.alpha = 1f;
     }
 
     private void OnDeathCountChanged(int deathCount)

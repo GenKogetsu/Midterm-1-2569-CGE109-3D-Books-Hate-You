@@ -153,6 +153,13 @@ public static class PlayerRunSession
     {
         CollectedPickupIds.Clear();
         _collectedKeyCount = 0;
+        _linkedLibrarianDead = false;
+
+        foreach (PlayerSceneWarpState warp in Resources.FindObjectsOfTypeAll<PlayerSceneWarpState>())
+        {
+            if (warp)
+                warp.ClearPendingTransform();
+        }
 
         foreach (PlayerInventoryData inventory in Resources.FindObjectsOfTypeAll<PlayerInventoryData>())
         {
@@ -171,8 +178,20 @@ public static class PlayerRunSession
         _hasCollectedAllKeys = false;
         _hasClearedAllFloorEnemies = false;
         _hasWonWithoutDying = false;
-        _linkedLibrarianDead = false;
         DeathCountChanged?.Invoke(0);
+    }
+
+    public static void RestoreRun(int deaths, ISet<string> achievements)
+    {
+        ResetRun();
+        DefeatedFloorEnemyIds.Clear();
+        _deathCount = deaths;
+        _librariansKilledWithBooks = achievements.Contains(BookKillAchievementId) ? 1 : 0;
+        _hasWon = achievements.Contains(WinAchievementId);
+        _hasCollectedAllKeys = achievements.Contains(AllKeysAchievementId);
+        _hasClearedAllFloorEnemies = achievements.Contains(ClearAllFloorEnemiesAchievementId);
+        _hasWonWithoutDying = achievements.Contains(WinWithoutDyingAchievementId);
+        DeathCountChanged?.Invoke(_deathCount);
     }
     #endregion
 }

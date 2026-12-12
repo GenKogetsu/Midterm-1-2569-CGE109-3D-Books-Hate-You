@@ -8,6 +8,13 @@ public sealed class ExitGameOnEscape : MonoBehaviour
 
     private void Awake()
     {
+        if (CloudGame.WindowsMenu)
+        {
+            if (TryGetComponent<TMPro.TMP_Text>(out var hint)) hint.text = "ESC   Pause";
+            enabled = false;
+            return;
+        }
+
         publisher = GetComponent<LoadPublisher>();
     }
 

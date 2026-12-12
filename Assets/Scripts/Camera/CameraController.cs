@@ -219,6 +219,7 @@ public sealed class CameraController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (CloudGame.Paused) return;
         if (!Application.isPlaying)
         {
             if (!_executeAlways) return;
@@ -493,7 +494,7 @@ public sealed class CameraController : MonoBehaviour
         if (anchor && anchor.TryGetComponent(out Camera camera)) camera.enabled = false;
     }
 
-    private bool CanChangeView() => Application.isPlaying && !_isLoadingScene && !_isGameOver
+    private bool CanChangeView() => Application.isPlaying && !CloudGame.Paused && !_isLoadingScene && !_isGameOver
         && !(BasicSceneEffectController.Instance && BasicSceneEffectController.Instance.IsTransitioning)
         && _activeMirrorCamera == null;
 

@@ -94,9 +94,8 @@ public sealed class AchievementToastController : MonoBehaviour
         while (_pending.Count > 0)
         {
             AchievementDefinition achievement = _pending.Dequeue();
-            PlayState(achievement, "Hidden");
-
             _toast.gameObject.SetActive(true);
+            PlayState(achievement, "Hidden");
             PlayState(achievement, SlideInState);
             yield return new WaitForSecondsRealtime(_slideDuration);
             PlayState(achievement, VisibleState);

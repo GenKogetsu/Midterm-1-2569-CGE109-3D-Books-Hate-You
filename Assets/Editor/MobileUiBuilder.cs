@@ -185,25 +185,48 @@ public static class MobileUiBuilder
             safe.SetAsLastSibling();
             EnsureComponent<MobileSafeAreaFitter>(safe.gameObject);
 
-            RectTransform buttonRect = EnsureRect(safe, "MobileTouchStart");
-            Anchor(buttonRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -170f), new Vector2(420f, 96f));
-            UnityEngine.UI.Image image = EnsureImage(buttonRect, rounded, Outline, true);
-            UnityEngine.UI.Button button = EnsureComponent<UnityEngine.UI.Button>(image.gameObject);
-            button.transition = UnityEngine.UI.Selectable.Transition.ColorTint;
-            UnityEngine.UI.ColorBlock colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 1f, 1f, 1f);
-            colors.pressedColor = new Color(0.7f, 0.83f, 1f, 1f);
-            button.colors = colors;
-            AddFaceAndLabel(buttonRect, "TAP TO START", rounded, 36f);
+            UnityEngine.UI.Button button = CreateMenuButton(safe, "MobileTouchStart", "TAP TO START",
+                rounded, new Vector2(0f, -178f), new Vector2(504f, 92f), true);
+            var stages = new UnityEngine.UI.Button[PlayerStageProgress.StageCount];
+            for (int i = 0; i < stages.Length; i++)
+            {
+                float x = (i - (stages.Length - 1) * 0.5f) * 224f;
+                stages[i] = CreateMenuButton(safe, PlayerStageProgress.GetSceneName(i),
+                    PlayerStageProgress.GetLabel(i), rounded, new Vector2(x, -294f),
+                    new Vector2(208f, 84f), false);
+                stages[i].gameObject.SetActive(false);
+            }
 
             TMP_Text desktopPrompt = menu.Find("Any Key To Start")?.GetComponent<TMP_Text>();
             MobileMenuStartButton starter = EnsureComponent<MobileMenuStartButton>(controller.gameObject);
-            starter.Configure(safe.gameObject, button, controller, desktopPrompt);
+            starter.Configure(safe.gameObject, button, controller, desktopPrompt, stages);
         }
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    private static UnityEngine.UI.Button CreateMenuButton(Transform parent, string name, string label,
+        Sprite rounded, Vector2 position, Vector2 size, bool primary)
+    {
+        RectTransform rect = EnsureRect(parent, name);
+        Vector2 center = new(0.5f, 0.5f);
+        Anchor(rect, center, center, position, size);
+        UnityEngine.UI.Image border = EnsureImage(rect, rounded, Color.white, true);
+        AddFaceAndLabel(rect, label, rounded, primary ? 34f : 28f);
+        Color ink = new(0.055f, 0.085f, 0.14f, 0.96f);
+        Color gold = new(0.95f, 0.83f, 0.36f);
+        rect.Find("Face").GetComponent<UnityEngine.UI.Image>().color = primary ? gold : ink;
+        rect.Find("Label").GetComponent<TMP_Text>().color = primary ? ink : Color.white;
+
+        var button = EnsureComponent<UnityEngine.UI.Button>(rect.gameObject);
+        button.targetGraphic = border;
+        UnityEngine.UI.ColorBlock colors = button.colors;
+        colors.normalColor = primary ? gold : new Color(0.51f, 0.63f, 0.75f);
+        colors.highlightedColor = colors.selectedColor = primary ? Color.white : gold;
+        colors.pressedColor = ink;
+        colors.disabledColor = ink;
+        button.colors = colors;
+        return button;
     }
 
     private static void CreateStick(Transform parent, string name, Vector2 position,

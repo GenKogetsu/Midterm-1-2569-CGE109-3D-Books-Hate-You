@@ -22,6 +22,13 @@ public struct PlayerTransformSnapshot
         target.SetPositionAndRotation(_position, _rotation);
         target.localScale = _localScale;
     }
+
+    public static PlayerTransformSnapshot FromSave(Vector3 position, float yaw, Vector3 scale) => new()
+    {
+        _position = position,
+        _rotation = Quaternion.Euler(0f, yaw, 0f),
+        _localScale = scale
+    };
 }
 
 #endregion

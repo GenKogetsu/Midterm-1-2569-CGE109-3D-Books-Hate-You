@@ -94,6 +94,7 @@ public class PlayerMovementController : LivingMovementController
 
     private void ApplyPendingSceneWarp()
     {
+        CloudGame.PrepareSceneWarp(_playerSceneWarpState, transform);
         if (!_playerSceneWarpState ||
             !_playerSceneWarpState.TryGetPendingTransform(out PlayerTransformSnapshot destination))
             return;
@@ -198,6 +199,7 @@ public class PlayerMovementController : LivingMovementController
 
     protected override void Update()
     {
+        if (CloudGame.Paused) return;
         bool transitioning = BasicSceneEffectController.Instance &&
                              BasicSceneEffectController.Instance.IsTransitioning;
         if (_isPlayerInputLocked && !transitioning && enabled)
@@ -228,6 +230,7 @@ public class PlayerMovementController : LivingMovementController
     }
 
     internal PlayerStatus Status => _playerStatus;
+    internal float FacingYaw => _modelTransform.eulerAngles.y;
     internal PlayerAudioManager AudioManager => _audioManager;
 
     internal void TickMovement()
@@ -279,7 +282,7 @@ public class PlayerMovementController : LivingMovementController
 
     private void OnJumpPerformed(InputAction.CallbackContext context)
     {
-        if (_isPlayerInputLocked) return;
+        if (_isPlayerInputLocked || CloudGame.Paused) return;
         if (!_playerStatus.GetCanJumpNow()) return;
         if (!_playerStatus.CanAffordJump())
         {

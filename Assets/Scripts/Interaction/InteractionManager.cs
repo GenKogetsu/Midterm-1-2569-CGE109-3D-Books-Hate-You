@@ -73,6 +73,7 @@ public sealed class InteractionManager : MonoBehaviour
 
     private void TryInteract()
     {
+        if (CloudGame.Paused) return;
         if (_currentInteractable != null &&
             _currentDistance <= _interactionRange * _interactionRange &&
             _currentInteractable.CanInteract(_inventory))

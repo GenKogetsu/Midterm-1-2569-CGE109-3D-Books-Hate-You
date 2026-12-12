@@ -64,9 +64,14 @@ public sealed class FinishLineSceneLoader : MonoBehaviour
             return;
         }
 
-        _hasLoaded = BasicSceneEffectController.Instance.TryLoadSceneWithEvent(
-            _sceneBuildIndex,
-            () => _playerSceneWarpState.SetPendingTransform(_destinationPlayerTransform));
+        if (player.TryGetComponent(out PlayerStatus status) && status.GetIsDead())
+            return;
+
+        _hasLoaded = BasicSceneEffectController.Instance.TryLoadSceneWithEvent(_sceneBuildIndex, () =>
+        {
+            _playerSceneWarpState.SetPendingTransform(_destinationPlayerTransform);
+            PlayerStageProgress.TrackStageEntry();
+        });
     }
     #endregion
 }

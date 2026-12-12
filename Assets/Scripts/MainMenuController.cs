@@ -15,23 +15,33 @@ public sealed class MainMenuController : MonoBehaviour
     private static MainMenuController activeMenuInstance;
     private static bool sceneTransitionStarted;
     private bool isStarting;
+    private bool _hasSave;
     private Coroutine _promptRoutine;
 
     private void Awake()
     {
+        if (CloudGame.WindowsMenu)
+        {
+            CloudGame.Open();
+            enabled = false;
+            GetComponent<Canvas>().enabled = false;
+            return;
+        }
+
         if (activeMenuInstance != null &&
             activeMenuInstance.gameObject.scene == gameObject.scene)
             return;
 
         activeMenuInstance = this;
         sceneTransitionStarted = false;
+        _hasSave = PlayerStageProgress.HasSave;
         if (!_anyKeyPrompt)
             _anyKeyPrompt = transform.Find("Any Key To Start")?.GetComponent<TMP_Text>();
     }
 
     private void OnEnable()
     {
-        if (_anyKeyPrompt) _promptRoutine = StartCoroutine(PulsePrompt());
+        if (_anyKeyPrompt && !_hasSave) _promptRoutine = StartCoroutine(PulsePrompt());
     }
 
     private void OnDisable()
@@ -49,6 +59,9 @@ public sealed class MainMenuController : MonoBehaviour
                 EventBus.Instance.Publish(new OutGameEvent());
             return;
         }
+
+        // Once progress exists, let the EventSystem handle the selected button.
+        if (_hasSave) return;
 
 #if UNITY_ANDROID || UNITY_IOS
         bool anyTouch = Touchscreen.current != null &&
@@ -76,9 +89,12 @@ public sealed class MainMenuController : MonoBehaviour
         StartGame();
     }
 
-    public void StartGame()
+    public void StartGame() => StartStage(Mathf.Max(0, PlayerStageProgress.LastUnlockedIndex));
+
+    public void StartStage(int index)
     {
-        if (isStarting || sceneTransitionStarted ||
+        if (CloudGame.WindowsMenu) return;
+        if (!PlayerStageProgress.IsUnlocked(index) || isStarting || sceneTransitionStarted ||
             (BasicSceneEffectController.Instance && BasicSceneEffectController.Instance.IsTransitioning)) return;
         if (BasicSceneEffectController.Instance == null)
         {
@@ -86,13 +102,15 @@ public sealed class MainMenuController : MonoBehaviour
             return;
         }
 
+        string sceneName = index == 0 ? targetSceneName : PlayerStageProgress.GetSceneName(index);
         bool accepted = BasicSceneEffectController.Instance.TryLoadSceneWithEvent(
-            targetSceneName, ResetForNewGame);
+            sceneName, ResetForNewGame);
         if (!accepted) return;
         isStarting = true;
         sceneTransitionStarted = true;
         if (_promptRoutine != null) StopCoroutine(_promptRoutine);
-        _promptRoutine = StartCoroutine(FadePrompt(0f, 0.5f));
+        if (_anyKeyPrompt && _anyKeyPrompt.isActiveAndEnabled)
+            _promptRoutine = StartCoroutine(FadePrompt(0f, 0.5f));
     }
 
     private IEnumerator PulsePrompt()
@@ -123,8 +141,7 @@ public sealed class MainMenuController : MonoBehaviour
     private static void ResetForNewGame()
     {
         PlayerRunSession.ResetForNewGame();
-        foreach (PlayerSceneWarpState warp in Resources.FindObjectsOfTypeAll<PlayerSceneWarpState>())
-            if (warp) warp.ClearPendingTransform();
+        PlayerStageProgress.TrackStageEntry();
         if (TimeManager.Instance) TimeManager.Instance.ResetSession();
     }
 }

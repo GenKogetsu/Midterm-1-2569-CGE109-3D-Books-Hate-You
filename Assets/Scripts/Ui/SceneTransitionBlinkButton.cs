@@ -35,13 +35,15 @@ public sealed class SceneTransitionBlinkButton : MonoBehaviour
         if (!publisher) return;
         if (_destination == Destination.Restart)
             publisher.ReloadSceneEvent();
+        else if (CloudGame.WindowsMenu)
+            publisher.PublishLoadSceneEvent("MainMenu");
         else
             publisher.PublishLoadSceneEvent(0);
         if (!BasicSceneEffectController.Instance.IsTransitioning) return;
 
         if (_destination == Destination.MainMenu)
         {
-            foreach (PlayerStatus player in FindObjectsByType<PlayerStatus>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (PlayerStatus player in FindObjectsByType<PlayerStatus>(FindObjectsInactive.Include))
                 player.SetCurrentHp(player.GetMaxHp());
         }
 

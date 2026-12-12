@@ -9,6 +9,9 @@ public class DeadScreenAnimationController : MonoBehaviour
 {
     #region Fields and configuration
     [SerializeField, Required] private Animator _animator;
+    [SerializeField] private GameObject _desktopActions;
+    [SerializeField] private GameObject _originalRestart;
+    [SerializeField] private UnityEngine.UI.Button _restart, _loadSave, _mainMenu;
     private CanvasGroup _canvasGroup;
 
     #endregion
@@ -18,6 +21,18 @@ public class DeadScreenAnimationController : MonoBehaviour
         if (!_animator)
             _animator = GetComponent<Animator>();
         _canvasGroup = GetComponent<CanvasGroup>();
+        if (!_desktopActions) return;
+        var game = FindAnyObjectByType<CloudGame>();
+        bool useCloud = CloudGame.WindowsMenu && game && game.CanLoad;
+        _desktopActions.SetActive(useCloud);
+        _originalRestart.SetActive(!useCloud);
+        if (!useCloud) return;
+        _restart.onClick.AddListener(() =>
+        {
+            if (!game.Busy) Kogetsu.Library.Core.BasicSceneEffectController.Instance.TryReloadSceneWithEvent();
+        });
+        _loadSave.onClick.AddListener(() => { if (!game.Busy) game.LoadSave(); });
+        _mainMenu.onClick.AddListener(() => { if (!game.Busy) game.Leave(false, false); });
     }
 
     private void OnEnable()
