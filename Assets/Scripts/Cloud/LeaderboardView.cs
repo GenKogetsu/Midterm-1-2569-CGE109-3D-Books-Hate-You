@@ -55,7 +55,10 @@ public sealed class LeaderboardView : MonoBehaviour
         _offset = offset;
         _pageSize = pageSize;
         _uid = uid;
+        bool opening = !gameObject.activeInHierarchy;
         gameObject.SetActive(true);
+        if (opening)
+            MenuPanelEntrance.Play(transform.Find("Page/LibraryBook") as RectTransform, Vector2.right * 104f);
         SearchInput.SetTextWithoutNotify(uid);
         SearchInput.ActivateInputField();
         SortLabel.text = descending ? "DEATHS   /   DESC" : "DEATHS   /   ASC";

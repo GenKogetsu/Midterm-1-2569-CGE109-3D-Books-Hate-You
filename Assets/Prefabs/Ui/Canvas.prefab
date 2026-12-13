@@ -758,6 +758,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6628372833048384975}
+  - component: {fileID: 7453961840291820002}
   m_Layer: 0
   m_Name: Content
   m_TagString: Untagged
@@ -826,10 +827,10 @@ RectTransform:
   - {fileID: 44045634289973944}
   m_Father: {fileID: 1691380037277824923}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 1080}
+  m_SizeDelta: {x: 1920, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &876516494468922009
 CanvasRenderer:
@@ -7982,6 +7983,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 44045634289973944}
+  - component: {fileID: 7453961840291820001}
   m_Layer: 0
   m_Name: Content
   m_TagString: Untagged
@@ -9705,10 +9707,10 @@ RectTransform:
   - {fileID: 6628372833048384975}
   m_Father: {fileID: 3966294448432933434}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 1080}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5716654320324486399
 CanvasRenderer:
@@ -11776,3 +11778,31 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2654749807522870482, guid: bf95a2286ec2cd7418e3996596f3495d, type: 3}
   m_PrefabInstance: {fileID: 5069464152298405782}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7453961840291820001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6085240085936181754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db69e5b68a40439ba9fb831120bea04b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AdaptivePanelScale
+  _decorationPadding: {x: 0, y: 0}
+  _verticalOnly: 0
+--- !u!114 &7453961840291820002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 709630276160546788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db69e5b68a40439ba9fb831120bea04b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AdaptivePanelScale
+  _decorationPadding: {x: 0, y: 0}
+  _verticalOnly: 0

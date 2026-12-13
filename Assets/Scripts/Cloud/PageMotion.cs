@@ -6,8 +6,11 @@ public sealed class PageMotion : MonoBehaviour, IPointerEnterHandler, IPointerEx
 {
     private bool _over, _pressed, _focused;
     private float _age;
+    private AdaptivePanelScale _adaptiveScale;
     public bool IsPanel { get; set; }
     public bool IsLogo { get; set; }
+
+    private void Start() => TryGetComponent(out _adaptiveScale);
 
     public void OnPointerEnter(PointerEventData e) => _over = true;
     public void OnPointerExit(PointerEventData e) => _over = _pressed = false;
@@ -27,7 +30,9 @@ public sealed class PageMotion : MonoBehaviour, IPointerEnterHandler, IPointerEx
         else if (IsPanel)
         {
             float t = Mathf.Clamp01(1f - _age / 0.24f);
-            transform.localScale = Vector3.one * (1 - 0.14f * t * t * Mathf.Cos(5 * _age / 0.24f));
+            float scale = 1 - 0.14f * t * t * Mathf.Cos(5 * _age / 0.24f);
+            if (_adaptiveScale) _adaptiveScale.SetMotionScale(scale);
+            else transform.localScale = Vector3.one * scale;
         }
         else
         {

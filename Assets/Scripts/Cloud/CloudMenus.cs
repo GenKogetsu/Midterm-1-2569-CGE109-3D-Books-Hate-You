@@ -34,6 +34,8 @@ public sealed class CloudMenus : MonoBehaviour
     private Sprite _logo;
     private MainMenuView _mainMenu;
     private LeaderboardView _leaderboard;
+    private PauseMenuView _pause;
+    private GalleryView _gallery;
     private string _browserMessage;
 
     internal void Initialize(CloudGame game)
@@ -146,6 +148,8 @@ public sealed class CloudMenus : MonoBehaviour
 
     public void Hide()
     {
+        if (_gallery) _gallery.Hide();
+        if (_pause) _pause.gameObject.SetActive(false);
         if (_leaderboard) _leaderboard.gameObject.SetActive(false);
         if (_mainMenu) _mainMenu.gameObject.SetActive(false);
         if (_page)
@@ -192,6 +196,7 @@ public sealed class CloudMenus : MonoBehaviour
             else Text(_page, "BOOKS HATE YOU", -380, 30, 940, 124, 81, Gold, true);
         }
         _panel = Rect("LibraryBook", _page, front ? 476 : 0, 0, w, h);
+        _panel.gameObject.AddComponent<AdaptivePanelScale>();
         _panel.gameObject.AddComponent<PageMotion>().IsPanel = true;
         Round(_panel, "Shadow", 5, -31, w+76, h+70, Shade, 46);
         Round(_panel, "Binding", -6, -9, w+78, h+60, Ink, 42);
@@ -215,6 +220,7 @@ public sealed class CloudMenus : MonoBehaviour
         Text(_panel, sub, 0, h / 2 - 144, w - 98, 42, 22, Muted);
         Box(_panel, "Rule", 0, h/2-181, w-125, 2, new Color32(166,100,69,120));
         Mark(_panel, "STAR", 0, h/2-181, Cover, 0.63f);
+        MenuPanelEntrance.Play(_panel, Vector2.down * 88f);
     }
 
     public void HomeIfVisible() { if (_home) Home(); }
@@ -253,6 +259,12 @@ public void WaitForLogin(bool browser)
         _mainMenu = FindAnyObjectByType<MainMenuView>(FindObjectsInactive.Include);
         if (!_mainMenu) return false;
         _leaderboard = FindAnyObjectByType<LeaderboardView>(FindObjectsInactive.Include);
+        _gallery = FindAnyObjectByType<GalleryView>(FindObjectsInactive.Include);
+        if (_gallery) _gallery.Bind(OpenGallery, Home, _game.ReplayEnding);
+        _mainMenu.IntroCompleted += () =>
+        {
+            if (_home && _gallery) _gallery.ShowEntry(true, _game.EndingUnlocked);
+        };
         _browserMessage = _mainMenu.SigningInMessage.text;
         Bind(_mainMenu.Google, () => _game.Login("google"));
         Bind(_mainMenu.GitHub, () => _game.Login("github"));
@@ -286,20 +298,25 @@ public void WaitForLogin(bool browser)
             _mainMenu.NoSave.gameObject.SetActive(!canContinue && !_game.PendingFinish);
         }
         _mainMenu.Show(_game.SignedIn ? _mainMenu.Account : _mainMenu.SignIn);
+        if (_gallery) _gallery.ShowEntry(_mainMenu.IntroComplete, _game.EndingUnlocked);
         _home = true;
         if (!_game.Configured) Notify("Setup needed: Assets/Resources/BooksCloud.json", true);
         return true;
     }
 
+    private void OpenGallery()
+    {
+        if (!_gallery || _game.Busy) return;
+        Hide();
+        _gallery.OpenMenu(_game.EndingUnlocked);
+    }
+
     public void PauseMenu()
     {
-        Panel("PAUSED", $"{_game.Stage}    /    Deaths: {_game.Deaths}    /    {_game.Duration}", 704);
-        Text(_panel, $"UID  {_game.PlayerId}      /      RUN  {_game.RunCode}", 0, -312, 540, 34, 20, Muted);
-        Choice("RESUME", 116, _game.Resume, true);
-        Choice("SAVE", 32, _game.Save);
-        Choice("LOAD SAVE", -52, _game.LoadSave);
-        Choice("MAIN MENU", -136, () => _game.RequestExit(false));
-        Exit(-240);
+        Hide();
+        if (!_pause) _pause = FindAnyObjectByType<PauseMenuView>(FindObjectsInactive.Include);
+        if (_pause) _pause.Show(_game);
+        else Notify("Pause menu view is missing.");
     }
 
     public void Death()
@@ -323,7 +340,7 @@ public void WaitForLogin(bool browser)
         Choice("CANCEL", -110, () => { if (CloudGame.Paused) PauseMenu(); else Home(); });
     }
 
-        public void Board(System.Collections.Generic.IEnumerable<JToken> players, bool desc, int offset,
+    public void Board(System.Collections.Generic.IEnumerable<JToken> players, bool desc, int offset,
         int pageSize, bool hasMore, string uid)
     {
         if (!_leaderboard) _leaderboard = FindAnyObjectByType<LeaderboardView>(FindObjectsInactive.Include);
@@ -333,8 +350,8 @@ public void WaitForLogin(bool browser)
             return;
         }
 
-        Hide();
-        _leaderboard.Bind(_game, Home);
+        if (!_leaderboard.gameObject.activeSelf) Hide();
+        _leaderboard.Bind(_game, () => { if (CloudGame.Paused) PauseMenu(); else Home(); });
         _leaderboard.Show(players, desc, offset, pageSize, hasMore, uid);
     }
 

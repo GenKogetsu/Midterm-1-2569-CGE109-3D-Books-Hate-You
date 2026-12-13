@@ -18,6 +18,10 @@ public sealed class CloudGame : Singleton<CloudGame>
     public static bool WindowsMenu => Application.platform == RuntimePlatform.WindowsPlayer ||
         (Application.platform == RuntimePlatform.WindowsEditor && !MobileControlsOverlay.IsMobileUiEnabled);
     public static bool Paused { get; private set; }
+    internal static bool ReplayingEnding { get; private set; }
+    internal bool EndingUnlocked => !string.IsNullOrEmpty(PlayerId) &&
+        (Finished || (bool?)_save?["has_completed_game"] == true ||
+         PlayerPrefs.GetInt("BooksHateYou.Ending." + PlayerId) == 1);
 
 #if UNITY_EDITOR
     [Header("Debug")]
@@ -83,6 +87,7 @@ public sealed class CloudGame : Singleton<CloudGame>
     {
         base.Awake();
         Paused = false;
+        ReplayingEnding = false;
         _api = new BooksApi(JObject.Parse(Resources.Load<TextAsset>("BooksCloud").text));
 #if UNITY_EDITOR
         _api.IsLocalDebugEnabled = () => _debugLog;
@@ -118,6 +123,7 @@ public sealed class CloudGame : Singleton<CloudGame>
 
     private void Update()
     {
+        if (ReplayingEnding) return;
         if (_retryAt > 0 && Time.realtimeSinceStartupAsDouble >= _retryAt &&
             !_busy && CanLoad && !Transitioning && Application.internetReachability != NetworkReachability.NotReachable)
         {
@@ -223,6 +229,7 @@ public sealed class CloudGame : Singleton<CloudGame>
     private void AcceptProfile(JObject data)
     {
         _save = data;
+        if (Finished || (bool?)data["has_completed_game"] == true) RememberEnding();
         _retryAt = 0;
         _unconfirmedEvent = null;
         _dirtyStats = _pendingFinish = false;
@@ -321,9 +328,12 @@ public sealed class CloudGame : Singleton<CloudGame>
         _player = null;
         if (scene.name == "MainMenu")
         {
+            bool returningFromReplay = ReplayingEnding;
+            ReplayingEnding = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             _ui.Home();
+            if (returningFromReplay) return;
             if (_pendingFinish) RetryFinish();
             else if (_dirtyStats && CanLoad) Enqueue(Write("sync", null));
         }
@@ -373,15 +383,40 @@ public sealed class CloudGame : Singleton<CloudGame>
 
     private void OnUnlock(string id)
     {
+        if (ReplayingEnding) return;
         if (!CanLoad) return;
         _achievements.Add(id);
         _dirtyStats = true;
         if (id == PlayerRunSession.WinAchievementId && !_pendingFinish)
         {
+            RememberEnding();
             _pendingFinish = true;
             _ui.Hide();
             RetryFinish();
         }
+    }
+
+    private void RememberEnding()
+    {
+        if (string.IsNullOrEmpty(PlayerId)) return;
+        PlayerPrefs.SetInt("BooksHateYou.Ending." + PlayerId, 1);
+        PlayerPrefs.Save();
+    }
+
+    internal void ReplayEnding()
+    {
+        if (!EndingUnlocked || Busy || Transitioning || ReplayingEnding) return;
+        if (!BasicSceneEffectController.Instance.TryLoadSceneWithEvent("EndGameCutScene", () =>
+        {
+            ReplayingEnding = true;
+            _ui.Hide();
+        })) _ui.Notify("Could not open the ending.");
+    }
+
+    internal static void FinishEndingReplay()
+    {
+        if (ReplayingEnding)
+            BasicSceneEffectController.Instance.TryLoadSceneWithEvent("MainMenu");
     }
 
     private IEnumerator Write(string kind, JObject position, Action<bool> done = null)

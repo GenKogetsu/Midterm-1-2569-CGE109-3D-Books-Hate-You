@@ -52,6 +52,11 @@ public sealed class WinScreenController : MonoBehaviour
     #region Public API
     public void PublishWin()
     {
+        if (CloudGame.ReplayingEnding)
+        {
+            CloudGame.FinishEndingReplay();
+            return;
+        }
         PlayerRunSession.RecordWin();
         if (EventBus.Instance)
             EventBus.Instance.Publish(new GameClearEvent());

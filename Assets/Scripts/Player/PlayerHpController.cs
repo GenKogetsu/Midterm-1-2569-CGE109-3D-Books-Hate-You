@@ -1,4 +1,5 @@
 #region Imports
+using System.Collections;
 using UnityEngine;
 using Kogetsu.Library.DesignPatternCore;
 #endregion
@@ -9,6 +10,7 @@ public class PlayerHpController : LivingHpController
 {
     #region Fields and configuration
     [SerializeField] private PlayerStatus _playerStatus;
+    private bool _gameoverPending;
 
     #endregion
     #region Unity lifecycle
@@ -37,7 +39,7 @@ public class PlayerHpController : LivingHpController
         if (_playerStatus.GetIsDead())
         {
             PlayDeathSound();
-            PublishGameover();
+            BeginGameover();
         }
     }
 
@@ -47,13 +49,45 @@ public class PlayerHpController : LivingHpController
 
         _playerStatus.SetCurrentHp(0f);
         PlayDeathSound();
-        PublishGameover();
+        BeginGameover();
     }
 
     public void KillPlayer() => Kill();
 
     #endregion
     #region Internal helpers
+    private void BeginGameover()
+    {
+        if (_gameoverPending) return;
+        _gameoverPending = true;
+        StartCoroutine(CaptureThenPublishGameover());
+    }
+
+    private IEnumerator CaptureThenPublishGameover()
+    {
+        Texture2D frame = null;
+        try
+        {
+            if (CloudGame.WindowsMenu)
+            {
+                yield return new WaitForEndOfFrame();
+                if (!IsDead) yield break;
+                try { frame = ScreenCapture.CaptureScreenshotAsTexture(); }
+                catch (UnityException ex) { Debug.LogWarning($"Could not capture death photo: {ex.Message}", this); }
+            }
+
+            int before = PlayerRunSession.DeathCount;
+            PublishGameover();
+            if (frame && PlayerRunSession.DeathCount == before + 1)
+                DeathPhotoArchive.Save(frame, gameObject.scene.name);
+        }
+        finally
+        {
+            if (frame) Destroy(frame);
+            _gameoverPending = false;
+        }
+    }
+
     private void PublishGameover()
     {
         PlayerRunSession.RecordDeath();

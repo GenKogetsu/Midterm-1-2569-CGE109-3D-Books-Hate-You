@@ -9776,6 +9776,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1752827192}
   - component: {fileID: 1752827193}
+  - component: {fileID: 7453961840291820002}
   m_Layer: 5
   m_Name: CutsceneBar
   m_TagString: Untagged
@@ -14733,10 +14734,10 @@ RectTransform:
   - {fileID: 4641997016839272751}
   m_Father: {fileID: 3966294448712124539}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 1080}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1821235645671165383
 PrefabInstance:
@@ -19909,10 +19910,10 @@ RectTransform:
   - {fileID: 44045634036521209}
   m_Father: {fileID: 1691380036458010074}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 1200}
+  m_SizeDelta: {x: 1920, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &4648711030171310496
 PrefabInstance:
@@ -22022,6 +22023,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 44045634036521209}
+  - component: {fileID: 7453961840291820001}
   m_Layer: 0
   m_Name: Content
   m_TagString: Untagged
@@ -27109,6 +27111,34 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3248060303152067889, guid: cefa88f8a0f926d4c815fc97f520d875, type: 3}
   m_PrefabInstance: {fileID: 7453961840291750001}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7453961840291820001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6085240085082829755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db69e5b68a40439ba9fb831120bea04b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AdaptivePanelScale
+  _decorationPadding: {x: 0, y: 0}
+  _verticalOnly: 0
+--- !u!114 &7453961840291820002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1752827191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db69e5b68a40439ba9fb831120bea04b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AdaptivePanelScale
+  _decorationPadding: {x: 0, y: 0}
+  _verticalOnly: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
