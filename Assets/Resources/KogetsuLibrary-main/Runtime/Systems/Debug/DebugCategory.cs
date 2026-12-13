@@ -13,6 +13,7 @@ namespace Kogetsu.Library.Debugging
         EventBus,
         Scene,
         VisualNovel,
-        Audio
+        Audio,
+        WebApi
     }
 }

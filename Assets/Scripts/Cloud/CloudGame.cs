@@ -19,10 +19,18 @@ public sealed class CloudGame : Singleton<CloudGame>
         (Application.platform == RuntimePlatform.WindowsEditor && !MobileControlsOverlay.IsMobileUiEnabled);
     public static bool Paused { get; private set; }
 
+#if UNITY_EDITOR
+    [Header("Debug")]
+    [SerializeField] private bool _debugLog = true;
+#endif
+
     private BooksApi _api;
     private CloudMenus _ui;
-    private TMPro.TMP_Text _playerUidLabel;
+    private PlayerUidView _playerUidView;
     private JObject _save;
+    private const int LeaderboardPageSize = 8;
+    private const int LeaderboardLimit = 100;
+    private JArray _leaderboardPlayers;
     private readonly HashSet<string> _achievements = new();
     private readonly Queue<IEnumerator> _queue = new();
     private bool _busy, _saveOnEntry, _restoreOnEntry, _dead, _pendingFinish, _dirtyStats;
@@ -76,14 +84,12 @@ public sealed class CloudGame : Singleton<CloudGame>
         base.Awake();
         Paused = false;
         _api = new BooksApi(JObject.Parse(Resources.Load<TextAsset>("BooksCloud").text));
+#if UNITY_EDITOR
+        _api.IsLocalDebugEnabled = () => _debugLog;
+#endif
         _ui = gameObject.AddComponent<CloudMenus>();
         _ui.Initialize(this);
-        var uidCanvas = Resources.Load<Canvas>("PlayerUidCanvas");
-        if (uidCanvas)
-        {
-            _playerUidLabel = Instantiate(uidCanvas, transform).GetComponentInChildren<TMPro.TMP_Text>();
-            _playerUidLabel.text = string.Empty;
-        }
+        _playerUidView = FindAnyObjectByType<PlayerUidView>();
         SceneManager.sceneLoaded += OnLoaded;
         PlayerRunSession.DeathCountChanged += OnDeath;
         PlayerRunSession.AchievementUnlocked += OnUnlock;
@@ -107,9 +113,7 @@ public sealed class CloudGame : Singleton<CloudGame>
 
     private void LateUpdate()
     {
-        string uid = PlayerId ?? string.Empty;
-        if (_playerUidLabel && _playerUidLabel.text != uid)
-            _playerUidLabel.text = uid;
+        if (_playerUidView) _playerUidView.Show(PlayerId);
     }
 
     private void Update()
@@ -153,7 +157,7 @@ public sealed class CloudGame : Singleton<CloudGame>
     public void NewGame() => Enqueue(BeginRun());
     public void LoadSave() => Enqueue(ContinueRun());
     public void Save() => Enqueue(Write("save", Snapshot()));
-    public void Leaderboard(bool descending, int offset) => Enqueue(LoadBoard(descending, offset));
+    public void Leaderboard() => Enqueue(LoadBoard());
     public void RetryFinish() => Enqueue(Write("finish", null));
 
     private IEnumerator SignIn(string provider)
@@ -170,6 +174,7 @@ public sealed class CloudGame : Singleton<CloudGame>
         _ui.Notify("Signing out...");
         yield return _api.Logout();
         _save = null;
+        _leaderboardPlayers = null;
         _retryAt = 0;
         _seconds = _unlocked = 0;
         _achievements.Clear();
@@ -180,12 +185,39 @@ public sealed class CloudGame : Singleton<CloudGame>
         _ui.Notify(_api.Error);
     }
 
-    private IEnumerator LoadBoard(bool descending, int offset)
+    private IEnumerator LoadBoard()
     {
         _ui.Notify("Loading results...");
-        yield return _api.Request($"/leaderboard?order={(descending ? "desc" : "asc")}&offset={offset}&limit=8");
-        _ui.Notify(_api.Error);
-        if (_api.Error == null) _ui.Board(_api.Result, descending, offset);
+        yield return _api.Request("/leaderboard/current");
+        if (_api.Error != null)
+        {
+            _ui.Notify(_api.Error);
+            yield break;
+        }
+
+        _leaderboardPlayers = _api.Result?["players"] as JArray;
+        _ui.Notify(_leaderboardPlayers == null ? "Unexpected leaderboard response." : null);
+        ShowLeaderboardPage(false, 0);
+    }
+
+    internal void ShowLeaderboardPage(bool descending, int offset, string uid = "")
+    {
+        if (_leaderboardPlayers == null) return;
+
+        var sorted = descending
+            ? _leaderboardPlayers.OrderByDescending(player => (int)player["death_count"])
+            : _leaderboardPlayers.OrderBy(player => (int)player["death_count"]);
+        uid = uid.Trim();
+        var ranked = sorted.ThenBy(player => (long)player["play_time"])
+            .ThenBy(player => (string)player["player_id"], StringComparer.Ordinal);
+        var entries = (uid.Length == 0
+            ? ranked.Take(LeaderboardLimit)
+            : ranked.Where(player => string.Equals((string)player["player_id"], uid,
+                StringComparison.OrdinalIgnoreCase))).ToArray();
+        var page = entries.Skip(offset).Take(LeaderboardPageSize);
+
+        _ui.Board(page, descending, offset, LeaderboardPageSize,
+            offset + LeaderboardPageSize < entries.Length, uid);
     }
 
     private void AcceptProfile(JObject data)
@@ -278,6 +310,8 @@ public sealed class CloudGame : Singleton<CloudGame>
 
     private void OnLoaded(Scene scene, LoadSceneMode mode)
     {
+        _playerUidView = scene.GetRootGameObjects()
+            .Select(root => root.GetComponent<PlayerUidView>()).FirstOrDefault(view => view);
         if (mode != LoadSceneMode.Single) return;
         _level = PlayerStageProgress.IndexOf(scene.name) + 1;
         _dead = _restoreOnEntry = false;

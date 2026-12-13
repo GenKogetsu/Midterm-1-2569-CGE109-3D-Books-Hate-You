@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Kogetsu.Library.Attribute;
 
 namespace Kogetsu.Library.DesignPatternCore
@@ -13,6 +13,9 @@ namespace Kogetsu.Library.DesignPatternCore
     [CreateHierarchyMenu("KogetsuLibrary/DesignPattern")]
     public class EventBus : Singleton<EventBus>, IEventBus
     {
+        [Header("Debug")]
+        [SerializeField] private bool _debugLog = true;
+
         #region Fields
 
         private readonly EventDispatcher _dispatcher = new();
@@ -34,7 +37,8 @@ namespace Kogetsu.Library.DesignPatternCore
             _dispatcher.Subscribe(listener);
 
 #if UNITY_EDITOR
-            Debug.Log($"<b><color=#4FC3F7>[EventBus]</color></b> " +
+            if (_debugLog)
+                Debug.Log($"<b><color=#4FC3F7>[EventBus]</color></b> " +
                 $"Subscribed to: " +
                 $"<color=#81C784>{type.Name}</color>");
 #endif
@@ -53,7 +57,8 @@ namespace Kogetsu.Library.DesignPatternCore
             _dispatcher.Unsubscribe(listener);
 
 #if UNITY_EDITOR
-            Debug.Log($"<b><color=#4FC3F7>[EventBus]</color></b> " +
+            if (_debugLog)
+                Debug.Log($"<b><color=#4FC3F7>[EventBus]</color></b> " +
                 $"Unsubscribed from: " +
                 $"<color=#E57373>{type.Name}</color>");
 #endif
@@ -72,7 +77,8 @@ namespace Kogetsu.Library.DesignPatternCore
             _dispatcher.Publish(eventData);
 
 #if UNITY_EDITOR
-            Debug.Log($"<b><color=#4FC3F7>[EventBus]</color></b> " +
+            if (_debugLog)
+                Debug.Log($"<b><color=#4FC3F7>[EventBus]</color></b> " +
                 $"Published: " +
                 $"<color=#FFF176>{type.Name}</color>");
 #endif

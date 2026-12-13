@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 556863b794574454587cb223d0c2eb0c, type: 3}
   m_Name: KogetsuDebugSettings
   m_EditorClassIdentifier: KogetsuLibrary::Kogetsu.Library.Debugging.DebugSettingsSO
-  _enableDebug: 0
+  _enableDebug: 1
   _general: 0
   _player: 0
   _enemy: 0
@@ -25,3 +25,4 @@ MonoBehaviour:
   _scene: 0
   _visualNovel: 0
   _audio: 0
+  _webApi: 1

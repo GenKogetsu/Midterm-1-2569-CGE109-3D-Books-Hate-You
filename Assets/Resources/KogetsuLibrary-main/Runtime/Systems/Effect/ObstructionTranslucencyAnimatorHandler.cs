@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Kogetsu.Library.Core
@@ -6,6 +6,9 @@ namespace Kogetsu.Library.Core
     [RequireComponent(typeof(Collider2D))]
     public class ObstructionTranslucencyAnimatorHandler : MonoBehaviour
     {
+        [Header("Debug")]
+        [SerializeField] private bool _debugLog = true;
+
         [Header("Settings")]
         [SerializeField] protected List<Transform> TargetParentList = new();
 
@@ -22,7 +25,8 @@ namespace Kogetsu.Library.Core
         protected virtual void OnTriggerEnter2D(Collider2D other)
         {
 #if UNITY_EDITOR
-            Debug.Log($"Enter {other.name}");
+            if (_debugLog)
+                Debug.Log($"Enter {other.name}");
 #endif
             SetBlendingMode(other, true);
         }
@@ -30,7 +34,8 @@ namespace Kogetsu.Library.Core
         protected virtual void OnTriggerExit2D(Collider2D other)
         {
 #if UNITY_EDITOR
-            Debug.Log($"Exit {other.name}");
+            if (_debugLog)
+                Debug.Log($"Exit {other.name}");
 #endif
             SetBlendingMode(other, false);
         }
@@ -49,7 +54,8 @@ namespace Kogetsu.Library.Core
 
                     AnimatorsDict.Add(objectID, animator);
 #if UNITY_EDITOR
-                    Debug.Log($"Add {animator.name}");
+                    if (_debugLog)
+                        Debug.Log($"Add {animator.name}");
 #endif
                 }
             }

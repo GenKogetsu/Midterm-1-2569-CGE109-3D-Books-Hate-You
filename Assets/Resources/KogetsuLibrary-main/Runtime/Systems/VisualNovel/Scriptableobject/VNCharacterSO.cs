@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using NaughtyAttributes;
@@ -15,6 +15,9 @@ namespace Kogetsu.Library.Core
     [CreateAssetMenu(fileName = "NewVNCharacter", menuName = "KogetsuLibrary/Core/VN/Character")]
     public class VNCharacterSO : ScriptableObject
     {
+        [Header("Debug")]
+        [SerializeField] private bool _debugLog = true;
+
         [Serializable]
         public struct VNEmotionData
         {
@@ -196,7 +199,8 @@ namespace Kogetsu.Library.Core
                 if (asset == null)
                 {
 #if UNITY_EDITOR
-                    Debug.LogWarning($"<b><color=red>[Skip {typeName}]</color></b>" + Environment.NewLine
+                    if (_debugLog)
+                        Debug.LogWarning($"<b><color=red>[Skip {typeName}]</color></b>" + Environment.NewLine
                         + $"<b><u><color=cyan>because</color></u></b> Asset Clip is <b><color=yellow><i>Null!!</i></color></b>");
 #endif
                     continue;
@@ -207,7 +211,8 @@ namespace Kogetsu.Library.Core
                 if (dictionary.ContainsKey(assetName))
                 {
 #if UNITY_EDITOR
-                    Debug.LogWarning($"<b><color=red>[Skip {assetName}]</color></b>" + Environment.NewLine
+                    if (_debugLog)
+                        Debug.LogWarning($"<b><color=red>[Skip {assetName}]</color></b>" + Environment.NewLine
                        + $"<b><u><color=cyan>because</color></u></b> {typeName} is already available.");
 #endif
                     continue;

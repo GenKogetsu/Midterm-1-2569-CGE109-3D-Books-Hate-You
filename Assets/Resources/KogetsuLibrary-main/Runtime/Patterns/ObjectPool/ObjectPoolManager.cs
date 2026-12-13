@@ -1,4 +1,4 @@
-﻿using Kogetsu.Library.Attribute;
+using Kogetsu.Library.Attribute;
 
 namespace Kogetsu.Library.DesignPatternCore
 {
@@ -12,6 +12,9 @@ namespace Kogetsu.Library.DesignPatternCore
     [CreateHierarchyMenu("KogetsuLibrary/DesignPattern")]
     public sealed class ObjectPoolManager : Singleton<ObjectPoolManager>, IObjectPoolService
     {
+        [Header("Debug")]
+        [SerializeField] private bool _debugLog;
+
         [Header("Pool Data Configuration")]
         [SerializeField , EditOnInspector] private List<PoolTableDataSO> _poolTables = new();
 
@@ -101,7 +104,8 @@ namespace Kogetsu.Library.DesignPatternCore
             {
                 Destroy(item.gameObject);
 #if UNITY_EDITOR
-                Debug.LogWarning($"<b><color=#FF1744>[Pool Error]</color></b> Key <b>{key}</b> not found during release! Destroying object.");
+                if (_debugLog)
+                    Debug.LogWarning($"<b><color=#FF1744>[Pool Error]</color></b> Key <b>{key}</b> not found during release! Destroying object.");
 #endif
                 return;
             }
@@ -112,14 +116,16 @@ namespace Kogetsu.Library.DesignPatternCore
             {
                 pool.DestroyItem(item.transform);
 #if UNITY_EDITOR
-                Debug.Log($"<b><color=#F06292>[Pool Capacity Control]</color></b> <b>{key}</b> เกินค่า Max ({pool.MaxSize}) ทำลายทิ้งทันที");
+                if (_debugLog)
+                    Debug.Log($"<b><color=#F06292>[Pool Capacity Control]</color></b> <b>{key}</b> เกินค่า Max ({pool.MaxSize}) ทำลายทิ้งทันที");
 #endif
                 return;
             }
 
             pool.Return(item.transform);
 #if UNITY_EDITOR
-            Debug.Log($"<b><color=#69F0AE>[Pool Return]</color></b> <b>{key}</b> returned to pool.");
+            if (_debugLog)
+                Debug.Log($"<b><color=#69F0AE>[Pool Return]</color></b> <b>{key}</b> returned to pool.");
 #endif
         }
 
@@ -134,7 +140,8 @@ namespace Kogetsu.Library.DesignPatternCore
         {
             ReturnPools(false);
 #if UNITY_EDITOR
-            Debug.Log("<b><color=#FFEB3B>[PoolManager]</color></b> Clear All Object To Pool");
+            if (_debugLog)
+                Debug.Log("<b><color=#FFEB3B>[PoolManager]</color></b> Clear All Object To Pool");
 #endif
         }
 
@@ -198,13 +205,17 @@ namespace Kogetsu.Library.DesignPatternCore
                         containerObj.transform
                     );
 
+#if UNITY_EDITOR
+                    pool.IsDebugEnabled = () => _debugLog;
+#endif
                     _poolDictionary.Add(key, pool);
 
                     var countToPreWarm = Mathf.Min(entry.InitialSize, entry.MaxSize);
                     pool.Prewarm(countToPreWarm);
 
 #if UNITY_EDITOR
-                    Debug.Log($"<b><color=#4FC3F7>[Pool Initialized]</color></b> <b>{key}</b> (Init: {countToPreWarm} | Max: {entry.MaxSize})");
+                    if (_debugLog)
+                        Debug.Log($"<b><color=#4FC3F7>[Pool Initialized]</color></b> <b>{key}</b> (Init: {countToPreWarm} | Max: {entry.MaxSize})");
 #endif
                 }
             }

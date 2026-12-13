@@ -21,6 +21,7 @@ namespace Kogetsu.Library.Debugging
         [SerializeField] private bool _scene;
         [SerializeField] private bool _visualNovel;
         [SerializeField] private bool _audio;
+        [SerializeField] private bool _webApi;
 
         public bool IsEnabled(DebugCategory category)
         {
@@ -41,6 +42,7 @@ namespace Kogetsu.Library.Debugging
                 DebugCategory.Scene => _scene,
                 DebugCategory.VisualNovel => _visualNovel,
                 DebugCategory.Audio => _audio,
+                DebugCategory.WebApi => _webApi,
                 _ => false
             };
         }

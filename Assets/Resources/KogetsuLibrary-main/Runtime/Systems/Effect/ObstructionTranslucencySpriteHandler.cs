@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +6,9 @@ namespace Kogetsu.Library.Core
 {
     public class ObstructionTranslucencySpriteHandler : MonoBehaviour
     {
+        [Header("Debug")]
+        [SerializeField] private bool _debugLog = true;
+
         [Header("Settings")]
         [SerializeField] protected List<Transform> TargetParentList = new();
 
@@ -27,7 +30,8 @@ namespace Kogetsu.Library.Core
         protected virtual void OnTriggerEnter2D(Collider2D other)
         {
 #if UNITY_EDITOR
-            Debug.Log($"<color=green>[Enter]</color> {other.name}");
+            if (_debugLog)
+                Debug.Log($"<color=green>[Enter]</color> {other.name}");
 #endif
             StartColorLerp(other, TranslucencyColor, LerpDuration);
         }
@@ -35,7 +39,8 @@ namespace Kogetsu.Library.Core
         protected virtual void OnTriggerExit2D(Collider2D other)
         {
 #if UNITY_EDITOR
-            Debug.Log($"<color=red>[Exit]</color> {other.name}");
+            if (_debugLog)
+                Debug.Log($"<color=red>[Exit]</color> {other.name}");
 #endif
             StartColorLerp(other, Color.white, LerpDuration);
         }
@@ -54,7 +59,8 @@ namespace Kogetsu.Library.Core
 
                     SpriteRenderersDict.Add(objectID, spriteRenderer);
 #if UNITY_EDITOR
-                    Debug.Log($"<color=cyan>[Setup]</color> Add {spriteRenderer.name}");
+                    if (_debugLog)
+                        Debug.Log($"<color=cyan>[Setup]</color> Add {spriteRenderer.name}");
 #endif
                 }
             }

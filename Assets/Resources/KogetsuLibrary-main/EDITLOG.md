@@ -44,6 +44,60 @@ Version ปัจจุบันดูได้ที่ `package.json` → `"ve
 
 ---
 
+## [## [0.2.75] — 2026-12-09
+**AI:** Codex (GPT-6)
+
+### Added
+- Editor/TransformTools: hold D in Scene View to edit the actual pivot without moving static geometry; D+V vertex snap and D+X/Ctrl/Cmd world-grid snap.
+- Ctrl/Cmd+Alt+F Freeze Transform (local Position/Rotation zero, Scale one), rebindable through Unity Shortcuts; menu commands, enable toggle and help.
+- Preflight validation, grouped Undo/Redo, prefab overrides, child transform compensation and persistent per-operation mesh copies. Source/shared meshes are immutable.
+- Support for Editor snapshots of non-readable imported meshes, vertex stream preservation, inverse-transpose normals, tangent handedness, reflected winding, MeshColliders and compatible primitive colliders.
+- README with operation semantics, generated-asset lifecycle and protected rig/shear/collider cases.
+
+### Changed
+- Updated AGENT.md and ARCHITECTURE.md with the new Editor tool; package version 0.2.74 -> 0.2.75.
+
+### Validation
+- Unity 6000.6.12f1 live compilation passed with zero compiler errors and warnings.
+- Passed 32 isolated geometry/data checks: world-space invariance, child transforms, shared-source immutability, persisted meshes, local Freeze TRS, reflected winding, normals/UVs, collider compensation, Undo/Redo, non-readable meshes and protected cases.
+- Passed 9 Scene View keyboard lifecycle checks plus deferred selection-change cancellation; verified actual hovered-mesh vertex picking, D+V click commit, Pivot handle mode and Freeze shortcut registration.
+- Fixed selection/focus callback reentrancy during mesh asset creation; switched vertex search to native Unity picking first for silhouette corners, with Editor snapshot fallback. Successful pivot commits switch Center mode to Pivot.
+- Final Console checks returned no new errors after fixes. Temporary validation code stays outside Assets; preview windows and owned test meshes were removed. No game scene was saved or modified.
+- Screen captures returned the main Scene View rather than a reliable isolated overlay capture; visual overlay review is unverified.
+
+0.2.74] — 2026-12-09
+**AI:** Codex (GPT-6)
+
+### Added
+- `ProjectWindowSettingsWindow.cs`: per-project Settings window with a live preview, dot-extension / colored badge choices, Git toggle, and reset to default style. The Preferences page uses the same controls.
+- `FileNames/FileExtensionBadge.cs`: colored rectangles with centered white text, content-sized padding and spacing; workflow formats (txt/md/csv/xml/yaml/bytes/rsp) have dedicated colors. Unknown extensions use gray and their actual extension text.
+
+### Changed
+- Default filename display is `.extension`; colored badges are optional and follow the filename.
+- Preserve original filename and extension casing in both modes.
+- Rename uses the original stem while keeping the extension visible and uneditable; cached labels and temporary style padding are restored after every GUI event.
+- Updated the guide and library version from 0.2.73 to 0.2.74. Git overlays still use original Unity Version Control textures and placement.
+
+### Validation
+- Unity 6000.6.12f1 compilation passed without compiler errors or warnings.
+- Git parsing/integration and original UVCS texture/geometry checks passed (37 checks, isolated temporary Git repository).
+- Checked workflow colors, white text contrast, case-insensitive color lookup, source casing, gray fallback and content-sized badge width.
+- Reviewed Project list/grid, Rename, both Settings previews, the default mode and persistence across script reload. Native Rename preserves the original extension, including names containing dots; temporary imported preview assets were removed.
+
+---
+## [0.2.73] — 2026-12-09
+**AI:** Codex (GPT-6)
+
+### Added
+- `Editor/ProjectWindow/Git/`: read-only asynchronous Git status overlays, using original Unity Version Control textures and overlay layout; includes index/worktree, conflicts, renames, ignored/untracked, .meta and folder aggregation.
+- `Editor/ProjectWindow/FileNames/`: display actual file extensions through Unity's native Project Browser renderer, including list/grid/search/tree; preserves folder/sub-asset names and restores cached labels on disable/reload.
+- Project Window menu toggles and per-project user preferences; enabled by default. No Version Control window.
+- `Editor/ProjectWindow/README.md`: usage, dependencies, status mapping and compatibility notes.
+
+### Changed
+- `package.json`: 0.2.72 → 0.2.73; documented the editor tools in `AGENT.md`.
+
+---
 ## [0.2.71] — 2026-05-26
 **AI:** Claude Sonnet 4.6
 

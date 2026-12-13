@@ -60,3 +60,15 @@ The VNSceneReader template has pre-existing missing references to a scene
 (`bd24dbabe968aef40962dde746e2e3c6`). Their source assets are absent from this
 project. Restore the originals or assign intended content before using that
 template; unrelated scene/animation assets must not be substituted automatically.
+
+## 3D Transform Tools (0.2.75)
+
+`Editor/TransformTools/`: static-mesh pivot editing and local Freeze Transform;
+Editor-only, namespace `Kogetsu.Library.Editor`. No runtime dependency.
+Scene View: hold D and drag; D+V click/drag for vertex snap; D+X or D+Ctrl/Cmd
+for grid snapping with Unity Move increments. Ctrl/Cmd+Alt+F freezes local TRS.
+Menus: Tools > Kogetsu Library > 3D Transform. Freeze can be rebound in Shortcuts.
+Keep original mesh assets immutable. Generated mesh copies belong to
+`Assets/KogetsuGenerated/TransformTools`; retain files across Undo for safe Redo.
+Validate rigs, child shear and collider compatibility before all mutations.
+See `Editor/TransformTools/README.md` for limitations and persistence details.

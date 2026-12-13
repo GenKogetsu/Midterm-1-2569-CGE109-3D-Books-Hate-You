@@ -1,4 +1,4 @@
-﻿using UnityEngine.InputSystem;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using Kogetsu.Library.Attribute;
 using Kogetsu.Library.DesignPatternCore;
@@ -9,6 +9,9 @@ namespace Kogetsu.Library.Core
     [CreateHierarchyMenu("KogetsuLibrary/Core/Manager")]
     public class BasicInputManager : MonoBehaviour, IAbility
     {
+        [Header("Debug")]
+        [SerializeField] private bool _debugLog = true;
+
         [Header("ObserverChannels")]
         [Required]
         [SerializeField] protected BasicMovementInputObserverSO BasicObserverChannel;
@@ -33,7 +36,8 @@ namespace Kogetsu.Library.Core
             if (BasicObserverChannel == null)
             {
 #if UNITY_EDITOR
-                Debug.LogWarning("MoveInputChannelSO is not Assign");
+                if (_debugLog)
+                    Debug.LogWarning("MoveInputChannelSO is not Assign");
 #endif
                 return;
             }
@@ -46,7 +50,8 @@ namespace Kogetsu.Library.Core
             if (BasicObserverChannel == null)
             {
 #if UNITY_EDITOR
-                Debug.LogWarning("JumpEventChannelSO is not Assign");
+                if (_debugLog)
+                    Debug.LogWarning("JumpEventChannelSO is not Assign");
 #endif
                 return;
             }
@@ -60,7 +65,8 @@ namespace Kogetsu.Library.Core
             if (BasicObserverChannel == null)
             {
 #if UNITY_EDITOR
-                Debug.LogWarning("InteractionInputSO is not Assign");
+                if (_debugLog)
+                    Debug.LogWarning("InteractionInputSO is not Assign");
 #endif
                 return;
             }
@@ -97,10 +103,11 @@ namespace Kogetsu.Library.Core
         /// <para> (EN) : Reads the mouse position once, logs the button, then publishes ClickData through the callback; callers check input phase and observer availability. </para>
         /// </summary>
         #endregion
-        private static void SendClick(string button, System.Action<ClickData> publish)
+        private void SendClick(string button, System.Action<ClickData> publish)
         {
             Vector2 clickPos = Mouse.current.position.ReadValue();
-            Debug.Log($"{button} Click Pos : {clickPos}");
+            if (_debugLog)
+                Debug.Log($"{button} Click Pos : {clickPos}");
             publish(new ClickData(clickPos));
         }
 

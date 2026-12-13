@@ -23,6 +23,11 @@ internal sealed class BooksApi
     private TcpListener _listener;
     private bool _cancelled;
 
+#if UNITY_EDITOR
+    internal Func<bool> IsLocalDebugEnabled { get; set; }
+    private bool ShouldLog => IsLocalDebugEnabled?.Invoke() == true && BooksWebApiDebug.Enabled;
+#endif
+
     internal JObject Result { get; private set; }
     internal string Error { get; private set; }
     internal long Status { get; private set; }
@@ -82,6 +87,10 @@ internal sealed class BooksApi
             try
             {
                 Application.runInBackground = true;
+#if UNITY_EDITOR
+                if (ShouldLog)
+                    BooksWebApiDebug.LogAuthorization(_project, provider, Redirect);
+#endif
                 Application.OpenURL(_project + "/auth/v1/authorize?provider=" + provider +
                     "&redirect_to=" + Uri.EscapeDataString(Redirect) +
                     "&code_challenge=" + challenge + "&code_challenge_method=s256" +
@@ -194,7 +203,15 @@ internal sealed class BooksApi
         if (auth) req.SetRequestHeader("apikey", _key);
         if (!string.IsNullOrEmpty(_access) && (!auth || url.Contains("/logout")))
             req.SetRequestHeader("Authorization", "Bearer " + _access);
+#if UNITY_EDITOR
+        bool log = ShouldLog;
+        double startedAt = Time.realtimeSinceStartupAsDouble;
+        if (log) BooksWebApiDebug.LogRequest(req, body, auth);
+#endif
         yield return req.SendWebRequest();
+#if UNITY_EDITOR
+        if (log) BooksWebApiDebug.LogResponse(req, auth, Time.realtimeSinceStartupAsDouble - startedAt);
+#endif
         Status = req.responseCode;
         if (req.result != UnityWebRequest.Result.Success)
         {

@@ -45,4 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: KogetsuLibrary::Kogetsu.Library.DesignPatternCore.ObjectPoolManager
   UseDontDestroyOnLoad: 1
+  _debugLog: 0
   _poolTables: []

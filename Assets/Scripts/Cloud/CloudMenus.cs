@@ -33,6 +33,7 @@ public sealed class CloudMenus : MonoBehaviour
     private bool _home;
     private Sprite _logo;
     private MainMenuView _mainMenu;
+    private LeaderboardView _leaderboard;
     private string _browserMessage;
 
     internal void Initialize(CloudGame game)
@@ -145,6 +146,7 @@ public sealed class CloudMenus : MonoBehaviour
 
     public void Hide()
     {
+        if (_leaderboard) _leaderboard.gameObject.SetActive(false);
         if (_mainMenu) _mainMenu.gameObject.SetActive(false);
         if (_page)
         {
@@ -250,12 +252,13 @@ public void WaitForLogin(bool browser)
         if (_mainMenu) return true;
         _mainMenu = FindAnyObjectByType<MainMenuView>(FindObjectsInactive.Include);
         if (!_mainMenu) return false;
+        _leaderboard = FindAnyObjectByType<LeaderboardView>(FindObjectsInactive.Include);
         _browserMessage = _mainMenu.SigningInMessage.text;
         Bind(_mainMenu.Google, () => _game.Login("google"));
         Bind(_mainMenu.GitHub, () => _game.Login("github"));
         Bind(_mainMenu.Continue, _game.LoadSave);
         Bind(_mainMenu.NewGame, ConfirmNew);
-        Bind(_mainMenu.Leaderboard, () => _game.Leaderboard(false, 0));
+        Bind(_mainMenu.Leaderboard, () => _game.Leaderboard());
         Bind(_mainMenu.Logout, _game.Logout);
         Bind(_mainMenu.StartOver, _game.NewGame);
         Bind(_mainMenu.CancelStartOver, Home);
@@ -320,40 +323,19 @@ public void WaitForLogin(bool browser)
         Choice("CANCEL", -110, () => { if (CloudGame.Paused) PauseMenu(); else Home(); });
     }
 
-    public void Board(JObject data, bool desc, int offset)
+        public void Board(System.Collections.Generic.IEnumerable<JToken> players, bool desc, int offset,
+        int pageSize, bool hasMore, string uid)
     {
-        Panel("LEADERBOARD", "Best completed run per player     /     Ties go to the faster time", 934, false, 1512);
-        string[] headers = { "NO.", "PLAYER", "UID", "RUN ID", "DEATHS", "PLAY TIME", "LAST ONLINE" };
-        int[] edges = { -684, -606, -371, -201, -18, 126, 332, 704 };
-        for (int i = 0; i < headers.Length; i++)
-            Cell(headers[i], i, 245, Red, true);
-        int row = 0;
-        foreach (var player in data["players"])
+        if (!_leaderboard) _leaderboard = FindAnyObjectByType<LeaderboardView>(FindObjectsInactive.Include);
+        if (!_leaderboard)
         {
-            float y = 181 - 64 * row;
-            if (row % 2 == 0) Box(_panel, "Row", 0, y, 1400, 62, Row);
-            Cell((offset + row + 1).ToString("00"), 0, y, Muted);
-            Cell((string)player["user_name"], 1, y, Ink, true);
-            Cell((string)player["player_id"] ?? (string)player["uid"], 2, y, Muted);
-            Cell((string)player["run_code"] ?? "—", 3, y, Muted);
-            Cell(player["death_count"].ToString(), 4, y, Red, true);
-            Cell(CloudGame.Clock((long)player["play_time"]), 5, y, Ink);
-            Cell(((DateTime)player["last_online"]).ToLocalTime().ToString("dd MMM yyyy HH:mm",
-                System.Globalization.CultureInfo.InvariantCulture), 6, y, Muted);
-            row++;
+            Notify("Leaderboard view is missing.");
+            return;
         }
-        if (row == 0) Text(_panel, "No completed runs yet.", 0, 20, 1000, 60, 32, Muted);
-        Choice("BACK", -372, Home, false, -559, 248);
-        Choice(desc ? "DEATHS   /   DESC" : "DEATHS   /   ASC", -372,
-            () => _game.Leaderboard(!desc, 0), true, -220, 362);
-        if (offset > 0) Choice("PREVIOUS", -372, () => _game.Leaderboard(desc, offset - 8), false, 272, 244);
-        if ((bool)data["has_more"]) Choice("NEXT", -372, () => _game.Leaderboard(desc, offset + 8), false, 562, 244);
 
-        void Cell(string value, int i, float y, Color color, bool bold = false)
-        {
-            float width = edges[i + 1] - edges[i] - 22;
-            Text(_panel, value, edges[i] + width / 2, y, width, 54, 24, color, bold, true);
-        }
+        Hide();
+        _leaderboard.Bind(_game, Home);
+        _leaderboard.Show(players, desc, offset, pageSize, hasMore, uid);
     }
 
     public void Notify(string message, bool stay = false)

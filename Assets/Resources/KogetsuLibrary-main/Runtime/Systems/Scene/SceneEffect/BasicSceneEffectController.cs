@@ -14,6 +14,9 @@ namespace Kogetsu.Library.Core
     [CreateHierarchyMenu("KogetsuLibrary/Core/Controller")]
     public class BasicSceneEffectController : Singleton<BasicSceneEffectController>, ISceneLoader
     {
+        [Header("Debug")]
+        [SerializeField] private bool _debugLog = true;
+
         [ReadOnly]
         [SerializeField] protected Animator SceneEffectAnimator;
         [SerializeField] protected float AnimatorSpeed = 1f;
@@ -168,19 +171,22 @@ namespace Kogetsu.Library.Core
             if (loadSceneEvent.SceneName == "Reload")
             {
                 ReloadScene();
-                Debug.Log($"LoadSceneEvent: Reload scene: {SceneManager.GetActiveScene().name}");
+                if (_debugLog)
+                    Debug.Log($"LoadSceneEvent: Reload scene: {SceneManager.GetActiveScene().name}");
             }
 
             else if (!string.IsNullOrEmpty(loadSceneEvent.SceneName))
             {
                 LoadScene(loadSceneEvent.SceneName);
-                Debug.Log($"LoadSceneEvent: Load scene by name: {loadSceneEvent.SceneName}");
+                if (_debugLog)
+                    Debug.Log($"LoadSceneEvent: Load scene by name: {loadSceneEvent.SceneName}");
             }
 
             else if (loadSceneEvent.SceneIndex >= 0 && loadSceneEvent.SceneIndex < SceneManager.sceneCountInBuildSettings)
             {
                 LoadScene(loadSceneEvent.SceneIndex);
-                Debug.Log($"LoadSceneEvent: Load scene by index: {loadSceneEvent.SceneIndex}");
+                if (_debugLog)
+                    Debug.Log($"LoadSceneEvent: Load scene by index: {loadSceneEvent.SceneIndex}");
             }
 
         }

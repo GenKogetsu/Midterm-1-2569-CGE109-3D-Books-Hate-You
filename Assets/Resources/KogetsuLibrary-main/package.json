@@ -1,6 +1,6 @@
 {
   "name": "com.kogetsu.library",
-  "version": "0.2.72",
+  "version": "0.2.75",
   "displayName": "Kogetsu Library",
   "description": "Core Utilities and Design Patterns",
   "unity": "6000.6.0",

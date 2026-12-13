@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using System.Text;
 using System.Collections.Generic;
 using UnityEngine.UI;
@@ -17,6 +17,9 @@ namespace Kogetsu.Library.Core
     [CreateHierarchyMenu("KogetsuLibrary/Core")]
     public class VNSceneReader : MonoBehaviour
     {
+        [Header("Debug")]
+        [SerializeField] private bool _debugLog = true;
+
         #region Field Region
 
         [Header("Story Data")]
@@ -493,7 +496,8 @@ namespace Kogetsu.Library.Core
                 if (phase.AmbientEventType != VNAmbientEventType.None)
                     EventBus.Instance.Publish(new VNAmbientEvent(phase.AmbientEventType));
 #if UNITY_EDITOR
-                else Debug.LogWarning($"<b><color=yellow>[Skiped AmbientEvent]</color></b> AmbientEventType is None at Conversation {_currentConversationIndex + 1}");
+                else if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped AmbientEvent]</color></b> AmbientEventType is None at Conversation {_currentConversationIndex + 1}");
 #endif
             }
 
@@ -501,7 +505,8 @@ namespace Kogetsu.Library.Core
             {
                 if (phase.BmgClip != null) _audioObserver.SendBmgSignal(phase.BmgClip);
 #if UNITY_EDITOR
-                else Debug.LogWarning($"<b><color=yellow>[Skiped BmgClip]</color></b> BmgClip is null at Conversation {_currentConversationIndex + 1}");
+                else if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped BmgClip]</color></b> BmgClip is null at Conversation {_currentConversationIndex + 1}");
 #endif
             }
 
@@ -509,7 +514,8 @@ namespace Kogetsu.Library.Core
             {
                 if (phase.VoiceoverClip != null) _audioObserver.SendVoiceoverSignal(phase.VoiceoverClip);
 #if UNITY_EDITOR
-                else Debug.LogWarning($"<b><color=yellow>[Skiped VoiceoverClip]</color></b> VoiceoverClip is null at Conversation {_currentConversationIndex + 1}");
+                else if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped VoiceoverClip]</color></b> VoiceoverClip is null at Conversation {_currentConversationIndex + 1}");
 #endif
             }
         }
@@ -531,7 +537,8 @@ namespace Kogetsu.Library.Core
             if (string.IsNullOrEmpty(action.SoundEffectName))
             {
 #if UNITY_EDITOR
-                Debug.LogWarning($"<b><color=yellow>[Skiped ActionSoundEffect]</color></b> SoundEffectName is null or empty at [Conversation {_currentConversationIndex + 1}, {_currentPhase}, Action {actionIndex + 1}]");
+                if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped ActionSoundEffect]</color></b> SoundEffectName is null or empty at [Conversation {_currentConversationIndex + 1}, {_currentPhase}, Action {actionIndex + 1}]");
 #endif
                 return;
             }
@@ -540,7 +547,8 @@ namespace Kogetsu.Library.Core
             if (soundEffect == null)
             {
 #if UNITY_EDITOR
-                Debug.LogWarning($"<b><color=yellow>[Skiped ActionSoundEffect]</color></b> SoundEffect '{action.SoundEffectName}' not found in '{speakerData.Character.CharacterName}'");
+                if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped ActionSoundEffect]</color></b> SoundEffect '{action.SoundEffectName}' not found in '{speakerData.Character.CharacterName}'");
 #endif
                 return;
             }
@@ -553,7 +561,8 @@ namespace Kogetsu.Library.Core
             if (string.IsNullOrEmpty(action.EmotionName))
             {
 #if UNITY_EDITOR
-                Debug.LogWarning($"<b><color=yellow>[Skiped EmotionAction]</color></b> EmotionName is null or empty at [Conversation {_currentConversationIndex + 1}, {_currentPhase}, Action {actionIndex + 1}]");
+                if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped EmotionAction]</color></b> EmotionName is null or empty at [Conversation {_currentConversationIndex + 1}, {_currentPhase}, Action {actionIndex + 1}]");
 #endif
                 return;
             }
@@ -562,7 +571,8 @@ namespace Kogetsu.Library.Core
             if (emotion == null)
             {
 #if UNITY_EDITOR
-                Debug.LogWarning($"<b><color=yellow>[Skiped EmotionAction]</color></b> Emotion '{action.EmotionName}' not found in '{speakerData.Character.CharacterName}'");
+                if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped EmotionAction]</color></b> Emotion '{action.EmotionName}' not found in '{speakerData.Character.CharacterName}'");
 #endif
                 return;
             }
@@ -575,7 +585,8 @@ namespace Kogetsu.Library.Core
             if (string.IsNullOrEmpty(action.BehaviorAnimationName))
             {
 #if UNITY_EDITOR
-                Debug.LogWarning($"<b><color=yellow>[Skiped AnimationAction]</color></b> AnimationName is null or empty at [Conversation {_currentConversationIndex + 1}, {_currentPhase}, Action {actionIndex + 1}]");
+                if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped AnimationAction]</color></b> AnimationName is null or empty at [Conversation {_currentConversationIndex + 1}, {_currentPhase}, Action {actionIndex + 1}]");
 #endif
                 return;
             }
@@ -584,7 +595,8 @@ namespace Kogetsu.Library.Core
             if (animation == null)
             {
 #if UNITY_EDITOR
-                Debug.LogWarning($"<b><color=yellow>[Skiped AnimationAction]</color></b> Animation '{action.BehaviorAnimationName}' not found in '{speakerData.Character.CharacterName}'");
+                if (_debugLog)
+                    Debug.LogWarning($"<b><color=yellow>[Skiped AnimationAction]</color></b> Animation '{action.BehaviorAnimationName}' not found in '{speakerData.Character.CharacterName}'");
 #endif
                 return;
             }
@@ -648,7 +660,8 @@ namespace Kogetsu.Library.Core
             if (_currentConversationIndex >= _currentScene.Conversations.Count)
             {
 #if UNITY_EDITOR
-                Debug.Log("<b><color=#A5D6A7>[VN Engine]</color></b> VNScene Finished!");
+                if (_debugLog)
+                    Debug.Log("<b><color=#A5D6A7>[VN Engine]</color></b> VNScene Finished!");
 #endif
                 FinishScene();
 
@@ -740,7 +753,8 @@ namespace Kogetsu.Library.Core
             if (_currentConversationIndex >= _currentScene.Conversations.Count)
             {
 #if UNITY_EDITOR
-                Debug.Log("<b><color=#A5D6A7>[VN Engine]</color></b> VNScene Finished!");
+                if (_debugLog)
+                    Debug.Log("<b><color=#A5D6A7>[VN Engine]</color></b> VNScene Finished!");
 #endif
                 FinishScene();
                 yield break;
@@ -974,7 +988,8 @@ namespace Kogetsu.Library.Core
         private IEnumerator PlaySubNodeRoutine(VNConversationNode node)
         {
 #if UNITY_EDITOR
-            Debug.Log($"<b><color=#80CBC4>[VN Sub]</color></b> PlaySubNodeRoutine mode={node.ConversationMode}");
+            if (_debugLog)
+                Debug.Log($"<b><color=#80CBC4>[VN Sub]</color></b> PlaySubNodeRoutine mode={node.ConversationMode}");
 #endif
             switch (node.ConversationMode)
             {
@@ -990,7 +1005,8 @@ namespace Kogetsu.Library.Core
         private IEnumerator PlaySubDialogueRoutine(VNDialogueNode node)
         {
 #if UNITY_EDITOR
-            Debug.Log($"<b><color=#80CBC4>[VN Sub]</color></b> PlaySubDialogueRoutine start");
+            if (_debugLog)
+                Debug.Log($"<b><color=#80CBC4>[VN Sub]</color></b> PlaySubDialogueRoutine start");
 #endif
             if (node.UseEnterPhase) yield return PlayPhaseRoutine(node.EnterPhase, VNCurrentPhase.EnterPhase);
             yield return PlayPhaseRoutine(node.MainPhase, VNCurrentPhase.MainPhase);
@@ -1019,7 +1035,8 @@ namespace Kogetsu.Library.Core
                     if (action.DelayTime <= 0f)
                     {
 #if UNITY_EDITOR
-                        Debug.LogWarning($"<b><color=yellow>[Skiped ActionDelay]</color></b> DelayTime is 0 or Negative at [Conversation {_currentConversationIndex + 1}, {_currentPhase}, Action {actionIndex + 1}]");
+                        if (_debugLog)
+                            Debug.LogWarning($"<b><color=yellow>[Skiped ActionDelay]</color></b> DelayTime is 0 or Negative at [Conversation {_currentConversationIndex + 1}, {_currentPhase}, Action {actionIndex + 1}]");
 #endif
                     }
                     else yield return new WaitForSeconds(action.DelayTime);

@@ -21,6 +21,11 @@ namespace Kogetsu.Library.DesignPatternCore
         private readonly List<T> _activeItems = new();
         private int _totalCreatedCount = 0;
 
+#if UNITY_EDITOR
+        internal System.Func<bool> IsDebugEnabled { get; set; }
+        private bool ShouldLog => IsDebugEnabled?.Invoke() ?? true;
+#endif
+
         #region Documentation - XML
         /// <summary>
         /// <para> Summary : </para>
@@ -84,7 +89,8 @@ namespace Kogetsu.Library.DesignPatternCore
             {
                 T pooledItem = _queue.Dequeue();
 #if UNITY_EDITOR
-                Debug.Log($"<b><color=#FFEB3B>[Pool Reuse]</color></b> ♻️ Dequeued: <b>{_prefab.name}</b> (In Queue: {_queue.Count})");
+                if (ShouldLog)
+                    Debug.Log($"<b><color=#FFEB3B>[Pool Reuse]</color></b> ♻️ Dequeued: <b>{_prefab.name}</b> (In Queue: {_queue.Count})");
 #endif
                 _activeItems.Add(pooledItem);
                 return pooledItem;
@@ -96,7 +102,8 @@ namespace Kogetsu.Library.DesignPatternCore
             if (_totalCreatedCount >= finalLimit)
             {
 #if UNITY_EDITOR
-                Debug.LogWarning($"<b><color=#FF1744>[Pool Limit]</color></b> {_prefab.name} reached HARD LIMIT ({finalLimit})!");
+                if (ShouldLog)
+                    Debug.LogWarning($"<b><color=#FF1744>[Pool Limit]</color></b> {_prefab.name} reached HARD LIMIT ({finalLimit})!");
 #endif
                 return null;
             }
@@ -107,8 +114,11 @@ namespace Kogetsu.Library.DesignPatternCore
             _activeItems.Add(newItem);
 
 #if UNITY_EDITOR
-            string color = _totalCreatedCount > _maxSize ? "#FFCA28" : "#FF8A65";
-            Debug.Log($"<b><color={color}>[Pool Create]</color></b> Created NEW: <b>{_prefab.name}</b> ({_totalCreatedCount}/{finalLimit})");
+            if (ShouldLog)
+            {
+                string color = _totalCreatedCount > _maxSize ? "#FFCA28" : "#FF8A65";
+                Debug.Log($"<b><color={color}>[Pool Create]</color></b> Created NEW: <b>{_prefab.name}</b> ({_totalCreatedCount}/{finalLimit})");
+            }
 #endif
             return newItem;
         }
