@@ -31,7 +31,7 @@ public class DeadScreenAnimationController : MonoBehaviour
         {
             Kogetsu.Library.Core.BasicSceneEffectController.Instance.TryReloadSceneWithEvent();
         });
-        _mainMenu.onClick.AddListener(() => { if (!game.Busy) game.Leave(false, false); });
+        _mainMenu.onClick.AddListener(() => game.Depart(false));
     }
 
     private void OnEnable()

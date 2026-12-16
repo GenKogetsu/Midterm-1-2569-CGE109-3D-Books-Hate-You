@@ -1,6 +1,7 @@
 #region Imports
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 #endregion
 #region KeyInventoryUI
 
@@ -58,7 +59,7 @@ public sealed class KeyInventoryUI : MonoBehaviour
 
     private void Refresh(int amount)
     {
-        bool visible = amount > 0;
+        bool visible = amount > 0 || SceneManager.GetActiveScene().name == "LibraryMaze";
 
         if (_amountText)
             _amountText.text = string.Format(_format, amount, _displayMaximum);

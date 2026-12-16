@@ -116,9 +116,9 @@ public static class VictoryUiSetup
     {
         string[] scenePaths =
         {
-            "Assets/Scenes/Floor1/Floor1.unity",
+            "Assets/Scenes/Floor1/LibraryRoom.unity",
             "Assets/Scenes/Stair/Stair.unity",
-            "Assets/Scenes/Floor2/Floor2.unity"
+            "Assets/Scenes/Floor2/LibraryMaze.unity"
         };
         GameObject canvasAsset = AssetDatabase.LoadAssetAtPath<GameObject>(CanvasPath);
         string canvasGuid = AssetDatabase.AssetPathToGUID(CanvasPath);

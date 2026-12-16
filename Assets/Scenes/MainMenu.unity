@@ -1291,7 +1291,7 @@ GameObject:
   - component: {fileID: 54417715}
   - component: {fileID: 54417714}
   m_Layer: 0
-  m_Name: CONTINUE     /     FLOOR 1Border
+  m_Name: CONTINUE     /     LIBRARY ROOMBorder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6908,7 +6908,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: CONTINUE     /     FLOOR 1
+  m_text: CONTINUE     /     LIBRARY ROOM
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
   m_sharedMaterial: {fileID: 2147374, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
@@ -17337,7 +17337,7 @@ GameObject:
   - component: {fileID: 990281209}
   - component: {fileID: 990281211}
   m_Layer: 0
-  m_Name: CONTINUE     /     FLOOR 1
+  m_Name: CONTINUE     /     LIBRARY ROOM
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25696,7 +25696,7 @@ GameObject:
   - component: {fileID: 1486751383}
   - component: {fileID: 1486751382}
   m_Layer: 0
-  m_Name: CONTINUE     /     FLOOR 1Mark
+  m_Name: CONTINUE     /     LIBRARY ROOMMark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25742,7 +25742,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  _symbol: CONTINUE     /     FLOOR 1
+  _symbol: CONTINUE     /     LIBRARY ROOM
 --- !u!222 &1486751383
 CanvasRenderer:
   m_ObjectHideFlags: 0

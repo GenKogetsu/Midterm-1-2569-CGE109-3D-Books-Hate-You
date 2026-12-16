@@ -1003,7 +1003,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: HOLD TO EXIT     /     2 SEC
+  m_text: HOLD TO EXIT
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
   m_sharedMaterial: {fileID: 2147374, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
@@ -2584,7 +2584,7 @@ GameObject:
   - component: {fileID: 5303271205033734531}
   - component: {fileID: 5100651137260242336}
   m_Layer: 0
-  m_Name: HOLD TO EXIT     /     2 SEC
+  m_Name: HOLD TO EXIT
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3166,7 +3166,7 @@ GameObject:
   - component: {fileID: 3771909115087856257}
   - component: {fileID: 1101774274883029898}
   m_Layer: 0
-  m_Name: HOLD TO EXIT     /     2 SECBorder
+  m_Name: HOLD TO EXITBorder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3775,7 +3775,7 @@ GameObject:
   - component: {fileID: 4916888469080703234}
   - component: {fileID: 3891299650205605190}
   m_Layer: 0
-  m_Name: HOLD TO EXIT     /     2 SECMark
+  m_Name: HOLD TO EXITMark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3829,7 +3829,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  _symbol: HOLD TO EXIT     /     2 SEC
+  _symbol: HOLD TO EXIT
 --- !u!1 &6258109062955403802
 GameObject:
   m_ObjectHideFlags: 0

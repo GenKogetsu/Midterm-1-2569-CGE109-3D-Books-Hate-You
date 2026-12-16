@@ -1004,11 +1004,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cefa88f8a0f926d4c815fc97f520d875, type: 3}
---- !u!224 &7453961840291750002 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 3248060303152067889, guid: cefa88f8a0f926d4c815fc97f520d875, type: 3}
-  m_PrefabInstance: {fileID: 7453961840291750001}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1017,4 +1012,4 @@ SceneRoots:
   - {fileID: 529933405}
   - {fileID: 85671391}
   - {fileID: 669376856}
-  - {fileID: 7453961840291750002}
+  - {fileID: 7453961840291750001}

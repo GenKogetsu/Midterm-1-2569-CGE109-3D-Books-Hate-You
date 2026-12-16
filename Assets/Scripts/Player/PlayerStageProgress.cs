@@ -10,8 +10,8 @@ public static class PlayerStageProgress
     private const string SAVE_KEY = "BooksHateYou.LastUnlockedScene";
 
     // The route is linear. Saving the furthest scene also identifies every unlocked stage.
-    private static readonly string[] Scenes = { "Floor1", "Stair", "Floor2" };
-    private static readonly string[] Labels = { "FLOOR 1", "STAIRS", "FLOOR 2" };
+    private static readonly string[] Scenes = { "LibraryRoom", "Stair", "LibraryMaze" };
+    private static readonly string[] Labels = { "LIBRARY ROOM", "STAIRS", "LIBRARY MAZE" };
 
     public static int StageCount => Scenes.Length;
     public static int IndexOf(string sceneName) => Array.IndexOf(Scenes, sceneName);

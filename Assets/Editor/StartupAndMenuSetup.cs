@@ -33,7 +33,7 @@ public static class StartupAndMenuSetup
 
     private static void SetupFloor2Canvas(System.Collections.Generic.Dictionary<string, Sprite> sprites)
     {
-        var scene = EditorSceneManager.OpenScene("Assets/Scenes/Floor2/Floor2.unity", OpenSceneMode.Single);
+        var scene = EditorSceneManager.OpenScene("Assets/Scenes/Floor2/LibraryMaze.unity", OpenSceneMode.Single);
         var all = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<Transform>(true)).ToArray();
         foreach (var name in new[] { "DeadScreenPanel", "VictoryPanel" })
         {

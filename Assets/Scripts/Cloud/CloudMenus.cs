@@ -136,7 +136,7 @@ public sealed class CloudMenus : MonoBehaviour
 
     private void Exit(float y)
     {
-        var btn = Choice("HOLD TO EXIT     /     2 SEC", y, null);
+        var btn = Choice("HOLD TO EXIT", y, null);
         var line = Box(btn.transform, "HoldProgress", -216, -28, 432, 8, Red).rectTransform;
         line.pivot = new Vector2(0, 0.5f);
         line.anchoredPosition = new Vector2(-216, -28);

@@ -12,13 +12,13 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: d9827756db3c1d24b839fe611e380494
   - enabled: 1
-    path: Assets/Scenes/Floor1/Floor1.unity
+    path: Assets/Scenes/Floor1/LibraryRoom.unity
     guid: 4ebb376656253d6468ac229f8502311f
   - enabled: 1
     path: Assets/Scenes/Stair/Stair.unity
     guid: 88b8851124373de4b8b876ba010f2cf5
   - enabled: 1
-    path: Assets/Scenes/Floor2/Floor2.unity
+    path: Assets/Scenes/Floor2/LibraryMaze.unity
     guid: 6f06e1b98f09e554f953ef8ea72f9490
   - enabled: 1
     path: Assets/Scenes/EndGameCutScene/EndGameCutScene.unity

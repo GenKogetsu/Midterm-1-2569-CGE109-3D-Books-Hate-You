@@ -123,7 +123,7 @@ public static class PlayerRunSession
             return false;
 
         string sceneName = enemy.gameObject.scene.name;
-        return sceneName == "Floor1" || sceneName == "Stair";
+        return sceneName == "LibraryRoom" || sceneName == "Stair";
     }
 
     public static void RecordFloorEnemyDefeated(string enemyId, int totalFloorEnemies)

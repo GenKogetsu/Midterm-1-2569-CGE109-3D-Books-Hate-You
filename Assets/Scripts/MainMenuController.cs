@@ -10,7 +10,7 @@ using Kogetsu.Library.DesignPatternCore;
 
 public sealed class MainMenuController : MonoBehaviour
 {
-    [SerializeField] private string targetSceneName = "Floor1";
+    [SerializeField] private string targetSceneName = "LibraryRoom";
     [SerializeField] private TMP_Text _anyKeyPrompt;
     private static MainMenuController activeMenuInstance;
     private static bool sceneTransitionStarted;
