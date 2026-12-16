@@ -11,7 +11,7 @@ public class DeadScreenAnimationController : MonoBehaviour
     [SerializeField, Required] private Animator _animator;
     [SerializeField] private GameObject _desktopActions;
     [SerializeField] private GameObject _originalRestart;
-    [SerializeField] private UnityEngine.UI.Button _restart, _loadSave, _mainMenu;
+    [SerializeField] private UnityEngine.UI.Button _restart, _mainMenu;
     private CanvasGroup _canvasGroup;
 
     #endregion
@@ -29,9 +29,8 @@ public class DeadScreenAnimationController : MonoBehaviour
         if (!useCloud) return;
         _restart.onClick.AddListener(() =>
         {
-            if (!game.Busy) Kogetsu.Library.Core.BasicSceneEffectController.Instance.TryReloadSceneWithEvent();
+            Kogetsu.Library.Core.BasicSceneEffectController.Instance.TryReloadSceneWithEvent();
         });
-        _loadSave.onClick.AddListener(() => { if (!game.Busy) game.LoadSave(); });
         _mainMenu.onClick.AddListener(() => { if (!game.Busy) game.Leave(false, false); });
     }
 

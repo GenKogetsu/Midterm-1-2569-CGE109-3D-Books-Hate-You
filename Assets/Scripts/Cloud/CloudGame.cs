@@ -37,7 +37,7 @@ public sealed class CloudGame : Singleton<CloudGame>
     private JArray _leaderboardPlayers;
     private readonly HashSet<string> _achievements = new();
     private readonly Queue<IEnumerator> _queue = new();
-    private bool _busy, _saveOnEntry, _restoreOnEntry, _dead, _pendingFinish, _dirtyStats;
+    private bool _busy, _saveOnEntry, _restoreOnEntry, _startAtSceneEntry, _dead, _pendingFinish, _dirtyStats;
     private int _level, _unlocked;
     private double _seconds;
     private double _retryAt;
@@ -277,19 +277,28 @@ public sealed class CloudGame : Singleton<CloudGame>
             _ui.Notify("No active save. Start a new game from the main menu.");
             yield break;
         }
-        BeginTransition((int)data["current_level_id"], true);
+        bool hasPosition = HasSavedPosition(data);
+        BeginTransition((int)data["current_level_id"], hasPosition, !hasPosition);
         if (syncPending) Enqueue(Write("sync", null));
     }
     #endregion
 
     #region Scene and warp
-    private void BeginTransition(int level, bool restore)
+    private static bool HasSavedPosition(JObject data) =>
+        (bool?)data?["has_position"] == true &&
+        data["position_x"]?.Type != JTokenType.Null && data["position_x"] != null &&
+        data["position_y"]?.Type != JTokenType.Null && data["position_y"] != null &&
+        data["position_z"]?.Type != JTokenType.Null && data["position_z"] != null &&
+        data["rotation_y"]?.Type != JTokenType.Null && data["rotation_y"] != null;
+
+    private void BeginTransition(int level, bool restore, bool startAtSceneEntry = false)
     {
         if (Paused) Resume();
         if (!BasicSceneEffectController.Instance.TryLoadSceneWithEvent(
             PlayerStageProgress.GetSceneName(level - 1), () =>
             {
                 _restoreOnEntry = restore;
+                _startAtSceneEntry = startAtSceneEntry;
                 _saveOnEntry = !restore;
                 _ui.Hide();
             }))
@@ -304,9 +313,17 @@ public sealed class CloudGame : Singleton<CloudGame>
 
     public static void PrepareSceneWarp(PlayerSceneWarpState warp, Transform player)
     {
-        if (!WindowsMenu || !warp) return;
+        if (!warp) return;
         var game = FindAnyObjectByType<CloudGame>();
-        if (!game || !game._restoreOnEntry || !(bool)game._save["has_position"] ||
+        if (!game) return;
+        if (game._startAtSceneEntry)
+        {
+            warp.ClearPendingTransform();
+            game._startAtSceneEntry = false;
+            return;
+        }
+        if (!WindowsMenu) return;
+        if (!game._restoreOnEntry || !HasSavedPosition(game._save) ||
             (bool?)game._save["is_alive"] == false) return;
         JObject data = game._save;
         if (PlayerStageProgress.IndexOf(player.gameObject.scene.name) + 1 != (int)data["current_level_id"]) return;
@@ -321,7 +338,7 @@ public sealed class CloudGame : Singleton<CloudGame>
             .Select(root => root.GetComponent<PlayerUidView>()).FirstOrDefault(view => view);
         if (mode != LoadSceneMode.Single) return;
         _level = PlayerStageProgress.IndexOf(scene.name) + 1;
-        _dead = _restoreOnEntry = false;
+        _dead = _restoreOnEntry = _startAtSceneEntry = false;
         bool autoSave = _saveOnEntry;
         _saveOnEntry = false;
         _ui.Hide();
